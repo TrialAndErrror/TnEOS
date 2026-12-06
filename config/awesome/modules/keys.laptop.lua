@@ -140,11 +140,11 @@ local system_keys = gears.table.join(
 	end, { description = "Toggle Screensaver", group = "custom" }),
 
 	awful.key({ modkey, "Shift" }, "b", function()
-		awful.spawn.with_shell("rofi-bluetooth")
+		awful.spawn.with_shell("~/.config/rofi/custom/rofi_bluetooth.sh")
 	end, { description = "Bluetooth Menu", group = "custom" }),
 
 	awful.key({ modkey, "Shift" }, "w", function()
-		awful.spawn.with_shell("bash ~/.local/share/rofi/display_layout.sh")
+		awful.spawn.with_shell("~/.config/rofi/custom/display_picker.sh")
 	end, { description = "Switch screen layout", group = "custom" }),
 
 	awful.key({ modkey, "Shift" }, "i", function(c)
