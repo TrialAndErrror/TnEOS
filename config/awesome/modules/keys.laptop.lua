@@ -125,7 +125,7 @@ local default_keys = gears.table.join(
 local system_keys = gears.table.join(
 	awful.key({ modkey, "Shift" }, "c", function()
 		awful.spawn.with_shell(" ~/.config/rofi/custom/config-loader.sh")
-	end, { description = "Edit Config Files", group = "custom" }),
+	end, { description = "Edit Config Files", group = "system" }),
 
 	awful.key({ modkey, "Shift" }, "q", function()
 		awful.spawn.with_shell(config.powermenu_command)
@@ -133,59 +133,63 @@ local system_keys = gears.table.join(
 
 	awful.key({ modkey, "Shift" }, "s", function()
 		awful.spawn.with_shell("flameshot gui")
-	end, { description = "Screenshot Menu", group = "custom" }),
+	end, { description = "Screenshot Menu", group = "system" }),
+
+	awful.key({ modkey, "Control" }, "s", function()
+		awful.spawn.with_shell("bash ~/.config/rofi/custom/toggle-screen-blank.sh")
+	end, { description = "Toggle Screensaver", group = "system" }),
 
 	awful.key({ modkey, "Shift" }, "b", function()
-		awful.spawn.with_shell("rofi-bluetooth")
-	end, { description = "Bluetooth Menu", group = "custom" }),
+		awful.spawn.with_shell("~/.config/rofi/custom/rofi_bluetooth.sh")
+	end, { description = "Bluetooth Menu", group = "system" }),
 
 	awful.key({ modkey, "Shift" }, "w", function()
-		awful.spawn.with_shell("bash ~/.local/share/rofi/display_layout.sh")
-	end, { description = "Switch screen layout", group = "custom" }),
+		awful.spawn.with_shell("~/.config/rofi/custom/display_picker.sh")
+	end, { description = "Switch screen layout", group = "system" }),
 
 	awful.key({ modkey, "Shift" }, "i", function(c)
 		awful.spawn.with_shell(config.wifi_command)
-	end, { description = "Run Wifi Menu", group = "custom" }),
+	end, { description = "Run Wifi Menu", group = "system" }),
 
 	-- Screen Brightness
 	awful.key({}, "XF86MonBrightnessDown", function(c)
 		awful.spawn.with_shell("brightnessctl set 10% && xrandr --output eDP-1 --brightness .3")
-	end, { description = "Brightness Low", group = "custom" }),
+	end, { description = "Brightness Low", group = "system" }),
 	awful.key({}, "XF86MonBrightnessUp", function(c)
 		awful.spawn.with_shell("brightnessctl set 60% && xrandr --output eDP-1 --brightness 1")
-	end, { description = "Brightness High", group = "custom" }),
+	end, { description = "Brightness High", group = "system" }),
 	awful.key({ "Shift" }, "XF86MonBrightnessDown", function(c)
 		awful.spawn.with_shell("brightnessctl set 10-%")
-	end, { description = "Brightness Down", group = "custom" }),
+	end, { description = "Brightness Down", group = "system" }),
 	awful.key({ "Shift" }, "XF86MonBrightnessUp", function(c)
 		awful.spawn.with_shell("brightnessctl set +10%")
-	end, { description = "Brightness Up", group = "custom" }),
+	end, { description = "Brightness Up", group = "system" }),
 
 	-- Volume controls
 	awful.key({}, "XF86AudioRaiseVolume", function()
 		awful.spawn.easy_async("pactl -- set-sink-volume @DEFAULT_SINK@ +10%", notifyCurrentVolume)
-	end, { description = "Volume Up", group = "custom" }),
+	end, { description = "Volume Up", group = "system" }),
 
 	awful.key({}, "XF86AudioLowerVolume", function()
 		awful.spawn.easy_async("pactl -- set-sink-volume @DEFAULT_SINK@ -10%", notifyCurrentVolume)
-	end, { description = "Volume Down", group = "custom" }),
+	end, { description = "Volume Down", group = "system" }),
 
 	awful.key({}, "XF86AudioMute", function()
 		awful.spawn.easy_async("pactl set-sink-mute @DEFAULT_SINK@ toggle", notifyMuteStatus)
-	end, { description = "Toggle mute", group = "custom" })
+	end, { description = "Toggle mute", group = "system" })
 )
 
 local launcher_keys = gears.table.join(
 	awful.key({ modkey }, "Return", function()
-		awful.spawn(terminal)
-	end, { description = "open a terminal", group = "launcher" }),
+		awful.spawn(config.terminal)
+	end, { description = "open terminal", group = "launcher" }),
 
 	awful.key({ modkey }, "z", function()
-		awful.spawn(terminal .. " -e sh -c 'zellij'")
+		awful.spawn(config.terminal .. " -e sh -c 'zellij'")
 	end, { description = "open Zellij (terminal multiplexer)", group = "launcher" }),
 
 	awful.key({ modkey }, "e", function()
-		awful.spawn(editor_cmd)
+		awful.spawn(config.editor_cmd)
 	end, { description = "open default editor", group = "launcher" }),
 
 	awful.key({ modkey }, "b", function()
@@ -199,10 +203,6 @@ local launcher_keys = gears.table.join(
 	awful.key({ modkey }, "v", function()
 		awful.spawn.with_shell("~/.config/rofi/custom/project_picker.sh")
 	end, { description = "open Project Picker", group = "launcher" }),
-
-	awful.key({ modkey, "Shift" }, "o", function()
-		awful.spawn.with_shell("~/.config/rofi/custom/org_picker.sh")
-	end, { description = "open Org Picker", group = "launcher" }),
 
 	awful.key({ modkey, "Shift" }, "r", function()
 		awful.spawn.with_shell("~/.config/rofi/custom/remote-server-explorer.sh")
