@@ -197,10 +197,6 @@ local launcher_keys = gears.table.join(
 		awful.spawn.with_shell("~/.config/rofi/custom/project_picker.sh")
 	end, { description = "open Project Picker", group = "launcher" }),
 
-	awful.key({ modkey, "Shift" }, "o", function()
-		awful.spawn.with_shell("~/.config/rofi/custom/org_picker.sh")
-	end, { description = "open Org Picker", group = "launcher" }),
-
 	awful.key({ modkey, "Shift" }, "r", function()
 		awful.spawn.with_shell("~/.config/rofi/custom/remote-server-explorer.sh")
 	end, { description = "Open Remote Server", group = "launcher" }),
