@@ -177,15 +177,15 @@ local system_keys = gears.table.join(
 
 local launcher_keys = gears.table.join(
 	awful.key({ modkey }, "Return", function()
-		awful.spawn(terminal)
-	end, { description = "open a terminal", group = "launcher" }),
+		awful.spawn(config.terminal)
+	end, { description = "open terminal", group = "launcher" }),
 
 	awful.key({ modkey }, "z", function()
-		awful.spawn(terminal .. " -e sh -c 'zellij'")
+		awful.spawn(config.terminal .. " -e sh -c 'zellij'")
 	end, { description = "open Zellij (terminal multiplexer)", group = "launcher" }),
 
 	awful.key({ modkey }, "e", function()
-		awful.spawn(editor_cmd)
+		awful.spawn(config.editor_cmd)
 	end, { description = "open default editor", group = "launcher" }),
 
 	awful.key({ modkey }, "b", function()
