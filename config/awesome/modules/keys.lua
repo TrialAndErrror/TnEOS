@@ -145,7 +145,7 @@ local system_keys = gears.table.join(
 
 	awful.key({ modkey, "Shift" }, "c", function()
 		awful.spawn.with_shell(" ~/.config/rofi/custom/config-loader.sh")
-	end, { description = "Edit Config Files", group = "custom" }),
+	end, { description = "Edit Config Files", group = "system" }),
 
 	awful.key({ modkey, "Shift" }, "q", function()
 		awful.spawn.with_shell(config.powermenu_command)
@@ -153,7 +153,7 @@ local system_keys = gears.table.join(
 
 	awful.key({ modkey, "Shift" }, "s", function()
 		awful.spawn.with_shell("flameshot gui")
-	end, { description = "Screenshot Menu", group = "custom" }),
+	end, { description = "Screenshot Menu", group = "system" }),
 
 	awful.key({ modkey, "Control" }, "s", function()
 		awful.spawn.with_shell("bash ~/.config/rofi/custom/toggle-screen-blank.sh")
@@ -169,7 +169,7 @@ local system_keys = gears.table.join(
 
 	awful.key({ modkey, "Shift" }, "i", function(c)
 		awful.spawn.with_shell(config.wifi_command)
-	end, { description = "Run Wifi Menu", group = "custom" })
+	end, { description = "Run Wifi Menu", group = "system" })
 )
 
 local launcher_keys = gears.table.join(
