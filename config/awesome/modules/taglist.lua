@@ -28,8 +28,9 @@ M.max_app_icons = 4
 M.icon_font = "JetBrainsMono Nerd Font 14"
 M.hue_start = 215 -- blue
 M.hue_end = 145 -- green
-M.hold_delay = 0.15 -- seconds Super must be held before numbers appear
-M.hold_max = 6 -- failsafe: hide numbers after this long even if release is missed
+M.tap_badges = true -- tap Super to toggle number badges (needs a Super_L grab, see setup())
+M.show_time = 3 -- seconds the badges stay before fading
+M.fade_time = 0.5
 
 M.names = {}
 for i, t in ipairs(M.tags) do
@@ -442,13 +443,39 @@ local function bubble_geometries(s)
 	return found
 end
 
+local shown = false
+
 local function hide()
 	generation = generation + 1
+	shown = false
 	for _, per_screen in pairs(badges) do
 		for _, b in pairs(per_screen) do
 			b.visible = false
+			b.opacity = 1
 		end
 	end
+end
+
+-- Fade the badges out over M.fade_time, unless something else touched them.
+local function fade_out(mine)
+	local steps = 10
+	local step = 0
+	gears.timer.start_new(M.fade_time / steps, function()
+		if generation ~= mine then
+			return false
+		end
+		step = step + 1
+		if step >= steps then
+			hide()
+			return false
+		end
+		for _, per_screen in pairs(badges) do
+			for _, b in pairs(per_screen) do
+				b.opacity = 1 - step / steps
+			end
+		end
+		return true
+	end)
 end
 
 local function show()
@@ -456,6 +483,7 @@ local function show()
 	if not (s and s.mywibox) then
 		return
 	end
+	hide()
 	badges[s.index] = badges[s.index] or {}
 	local size = 24
 	for idx, g in pairs(bubble_geometries(s)) do
@@ -486,37 +514,44 @@ local function show()
 		b.widget:get_children_by_id("num")[1].markup = "<b>" .. idx .. "</b>"
 		b.x = g.x + 3 + math.floor((M.bubble_size - size) / 2)
 		b.y = g.y - size + 4
+		b.opacity = 1
 		b.visible = true
 	end
-	generation = generation + 1
+	shown = true
 	local mine = generation
-	gears.timer.start_new(M.hold_max, function()
+	gears.timer.start_new(M.show_time, function()
 		if generation == mine then
-			hide()
+			fade_out(mine)
 		end
 		return false
 	end)
 end
 
-local pending = 0
+-- Tapping Super toggles the badges. A press only counts as a tap if no other
+-- global key fired while it was down (otherwise Mod+c etc. would flash them).
+local held, used = false, false
+
 local function on_press()
-	pending = pending + 1
-	local mine = pending
-	gears.timer.start_new(M.hold_delay, function()
-		if pending == mine then
-			show()
-		end
-		return false
-	end)
+	if not held then
+		held, used = true, false
+	end
 end
 
 local function on_release()
-	pending = pending + 1
-	hide()
+	if not held then
+		return
+	end
+	held = false
+	if used then
+		return
+	end
+	if shown then
+		hide()
+	else
+		show()
+	end
 end
 
--- Super_L / Super_R: the press event carries no modifier, the release event
--- already carries the modkey, hence the two registrations.
 local function hold_keys(modkey)
 	local keys = {}
 	for _, k in ipairs({ "Super_L", "Super_R" }) do
@@ -526,6 +561,17 @@ local function hold_keys(modkey)
 			awful.key({ modkey }, k, nil, on_release),
 			awful.key({}, k, nil, on_release)
 		)
+	end
+	return keys
+end
+
+local function mark_used(keys)
+	for _, k in ipairs(keys) do
+		if not (k.key or ""):match("^Super_") then
+			k:connect_signal("press", function()
+				used = true
+			end)
+		end
 	end
 	return keys
 end
@@ -550,14 +596,23 @@ local function mirror_client_keys()
 end
 
 function M.setup(modkey)
-	M.hold_keys = gears.table.join(
-		hold_keys(modkey),
-		mirror_client_keys(),
-		awful.key({ modkey }, "a", function()
-			M.show_list(awful.screen.focused())
-		end, { description = "list all windows by tag", group = "tag" })
-	)
-	return M.hold_keys
+	local keys = awful.key({ modkey }, "a", function()
+		M.show_list(awful.screen.focused())
+	end, { description = "list all windows by tag", group = "tag" })
+	if M.tap_badges then
+		-- A bare Super_L binding is a passive X key grab: awesome owns the
+		-- keyboard for as long as Super is held (and if the release is lost,
+		-- e.g. when focus jumps between monitors, typing gets swallowed), so
+		-- this is opt-in.
+		keys = gears.table.join(hold_keys(modkey), mark_used(mirror_client_keys()), keys)
+	end
+	M.hold_keys = keys
+	return keys
+end
+
+-- Call with the final globalkeys so any other global key cancels a Super tap.
+function M.track(keys)
+	return mark_used(keys)
 end
 
 return M
