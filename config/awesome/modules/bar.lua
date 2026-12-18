@@ -6,6 +6,7 @@ local menubar = require("menubar")
 
 local mymainmenu = require("modules.menu")
 local config = require("modules.config")
+local taglist = require("modules.taglist")
 
 local battery_widget
 if config.has_battery then
@@ -40,11 +41,12 @@ local taglist_buttons = gears.table.join(
 			client.focus:move_to_tag(t)
 		end
 	end),
+	awful.button({}, 2, function(t)
+		taglist.show_list(t.screen, t)
+	end),
 	awful.button({}, 3, awful.tag.viewtoggle),
 	awful.button({ modkey }, 3, function(t)
-		if client.focus then
-			client.focus:toggle_tag(t)
-		end
+		taglist.show_list(t.screen, t)
 	end),
 	awful.button({}, 4, function(t)
 		awful.tag.viewnext(t.screen)
@@ -53,6 +55,8 @@ local taglist_buttons = gears.table.join(
 		awful.tag.viewprev(t.screen)
 	end)
 )
+
+taglist.buttons = taglist_buttons
 
 local tasklist_buttons = gears.table.join(
 	awful.button({}, 1, function(c)
@@ -77,11 +81,11 @@ local function with_margin(widget, left, right, top, bottom)
 	return wibox.container.margin(widget, left or 5, right or 5, top or 3, bottom or 3)
 end
 
-local function with_styled_bg(widget, bg)
+local function with_styled_bg(widget, bg, margins)
 	return wibox.widget({
 		{
 			widget,
-			margins = 9,
+			margins = margins or 9,
 			widget = wibox.container.margin,
 		},
 		bg = bg or "#333333",
@@ -90,8 +94,8 @@ local function with_styled_bg(widget, bg)
 	})
 end
 
-local function styled_section(widget, bg)
-	return with_margin(with_styled_bg(widget, bg))
+local function styled_section(widget, bg, margins)
+	return with_margin(with_styled_bg(widget, bg, margins))
 end
 
 awful.screen.connect_for_each_screen(function(s)
@@ -103,33 +107,11 @@ awful.screen.connect_for_each_screen(function(s)
 		gears.wallpaper.maximized(wallpaper, s, true)
 	end
 
-	awful.tag({ "1", "2", "3", "4", "5", "6", "7", "8", "9" }, s, awful.layout.layouts[1])
+	awful.tag(taglist.names, s, awful.layout.layouts[1])
 
 	s.mypromptbox = awful.widget.prompt()
 
-	s.mytaglist = awful.widget.taglist({
-		screen = s,
-		filter = awful.widget.taglist.filter.all,
-		buttons = taglist_buttons,
-		widget_template = {
-			{
-				{
-					{
-						id = "text_role",
-						widget = wibox.widget.textbox,
-					},
-					left = 8,
-					right = 8,
-					widget = wibox.container.margin,
-				},
-				id = "background_role",
-				widget = wibox.container.background,
-			},
-			shape = gears.shape.rounded_bar,
-			shape_clip = true,
-			widget = wibox.container.background,
-		},
-	})
+	s.mytaglist = taglist.create(s)
 
 	s.mytasklist = awful.widget.tasklist({
 		screen = s,
@@ -166,7 +148,7 @@ awful.screen.connect_for_each_screen(function(s)
 				layout = wibox.layout.fixed.horizontal,
 				s.mytaglist,
 				s.mypromptbox,
-			}),
+			}, nil, 4),
 			styled_section(s.mytasklist),
 		},
 		nil,

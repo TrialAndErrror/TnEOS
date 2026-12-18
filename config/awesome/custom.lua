@@ -91,7 +91,7 @@ local naughty = require("naughty")
 --   maximized     = true/false
 --   sticky        = true/false   (show on all tags)
 --   ontop         = true/false
---   tag           = "3"          (send to a specific tag by name)
+--   tag           = "3"          (send to a specific tag by name, e.g. "chat")
 --   screen        = 1            (send to a specific screen)
 --   opacity       = 0.9
 --   border_width  = 0
@@ -100,7 +100,7 @@ local naughty = require("naughty")
 --   -- Discord → always open on tag 5
 --   {
 --     rule       = { class = "discord" },
---     properties = { tag = "5", switcher = false },
+--     properties = { tag = "chat", switcher = false },
 --   }
 -- )
 --
@@ -173,7 +173,7 @@ local naughty = require("naughty")
 
 -- Rename tags on the primary screen
 -- screen.connect_signal("request::desktop_decoration", function(s)
---   awful.tag({ "1:term", "2:web", "3:code", "4:chat", "5:media" }, s, awful.layout.layouts[1])
+--   (tag names + icons live in modules/taglist.lua)
 -- end)
 
 
