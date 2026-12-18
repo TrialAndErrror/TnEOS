@@ -17,4 +17,4 @@ run nm-applet
 run volumeicon
 run blueman-applet
 
-[ -f "$HOME/.config/TnEOS/.show-tutorial" ] && python3 "$HOME/.config/TnEOS/tutorial/tutorial.py" &
+[ -f "$HOME/.config/TnEOS/.show-tutorial" ] && ! pgrep -f "TnEOS/tutorial/tutorial.py" >/dev/null && python3 "$HOME/.config/TnEOS/tutorial/tutorial.py" &
