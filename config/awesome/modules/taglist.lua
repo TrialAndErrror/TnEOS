@@ -75,11 +75,75 @@ end
 
 -- ─── Per-window icons ───────────────────────────────────────────────────────
 
--- Window's own icon if it has one, else an icon-theme lookup by class/instance,
--- else a generic glyph.
-local function app_icon(c, size)
+-- Category glyphs (Nerd Font) by window class/instance. First match wins, so
+-- more specific entries come first. Names are matched as lowercase substrings.
+-- Windows that match nothing fall back to their own icon.
+M.categories = {
+	{ glyph = "\u{f1c0}", names = { "dbeaver", "datagrip", "pgadmin", "sqlitebrowser" } }, -- database
+	{ glyph = "\u{f121}", names = { -- code / IDE
+		"jetbrains", "idea", "pycharm", "webstorm", "clion", "goland", "rider", "phpstorm",
+		"rubymine", "androidstudio", "vscode", "code-oss", "codium", "code", "sublime",
+		"neovide", "nvim", "emacs", "zed", "kate", "gedit", "geany",
+	} },
+	{ glyph = "\u{f0ac}", names = { -- browser
+		"firefox", "chrom", "brave", "vivaldi", "opera", "librewolf", "zen-browser", "zen-alpha", "epiphany",
+		"qutebrowser", "falkon", "msedge", "microsoft-edge",
+	} },
+	{ glyph = "\u{f120}", names = { -- terminal
+		"kitty", "alacritty", "xterm", "wezterm", "foot", "konsole", "terminator", "tilix",
+		"urxvt", "term",
+	} },
+	{ glyph = "\u{f07b}", names = { "caja", "nautilus", "thunar", "dolphin", "nemo", "pcmanfm", "ranger", "spacefm" } }, -- files
+	{ glyph = "\u{f03d}", names = { "zoom", "meet", "webex", "skype" } }, -- video call
+	{ glyph = "\u{f075}", names = { "slack", "discord", "telegram", "signal", "element", "teams", "whatsapp", "mattermost" } }, -- chat
+	{ glyph = "\u{f0e0}", names = { "thunderbird", "evolution", "geary", "mailspring", "kmail" } }, -- mail
+	{ glyph = "\u{f001}", names = { "spotify", "rhythmbox", "lollypop", "clementine", "strawberry", "deadbeef" } }, -- music
+	{ glyph = "\u{f008}", names = { "vlc", "mpv", "celluloid", "totem", "smplayer" } }, -- video
+	{ glyph = "\u{f15c}", names = { "libreoffice", "okular", "evince", "zathura", "xreader", "atril", "onlyoffice" } }, -- documents
+	{ glyph = "\u{f03e}", names = { "gimp", "inkscape", "krita", "eog", "feh", "shotwell", "flameshot" } }, -- images
+	{ glyph = "\u{f249}", names = { "obsidian", "notion", "joplin", "simplenote" } }, -- notes
+	{ glyph = "\u{f023}", names = { "bitwarden", "keepass", "1password" } }, -- passwords
+	{ glyph = "\u{f013}", names = { "pavucontrol", "nm-connection", "blueman", "lxappearance", "systemsettings", "gnome-control" } }, -- settings
+}
+
+local function category_glyph(c)
+	for _, name in ipairs({ c.class, c.instance }) do
+		if name and name ~= "" then
+			name = name:lower()
+			for _, cat in ipairs(M.categories) do
+				for _, pattern in ipairs(cat.names) do
+					if name:find(pattern, 1, true) then
+						return cat.glyph
+					end
+				end
+			end
+		end
+	end
+end
+
+-- Category glyph in `color` when the window's kind is known (centered, crisp at
+-- any size); otherwise the window's own icon, else an icon-theme lookup by
+-- class/instance, else a generic glyph.
+local function app_icon(c, size, color, dim)
+	if dim == nil then
+		dim = c.minimized
+	end
 	local w
-	if c.icon then
+	local glyph = category_glyph(c)
+	if glyph then
+		-- Pango reads an 8-digit hex colour as #rrggbbaa: dim minimized windows
+		local fg = dim and (color .. "80") or color
+		w = wibox.widget({
+			{
+				markup = string.format('<span foreground="%s">%s</span>', fg, glyph),
+				font = M.icon_font,
+				align = "center",
+				valign = "center",
+				widget = wibox.widget.textbox,
+			},
+			widget = wibox.container.place,
+		})
+	elseif c.icon then
 		w = awful.widget.clienticon(c)
 	else
 		local path
@@ -101,7 +165,6 @@ local function app_icon(c, size)
 		w,
 		forced_width = size,
 		forced_height = size,
-		opacity = c.minimized and 0.45 or 1,
 		widget = wibox.container.constraint,
 	})
 end
@@ -131,17 +194,33 @@ local function style(self, t, index)
 	local apps = self:get_children_by_id("apps")[1]
 	apps:reset()
 	local clients = t:clients()
-	for i = 1, math.min(#clients, M.max_app_icons) do
-		apps:add(app_icon(clients[i], M.app_icon_size))
+	-- One icon per category (or per app, for windows with no known category),
+	-- in order of first appearance. Dimmed only if all its windows are minimized.
+	local groups, by_key = {}, {}
+	for _, c in ipairs(clients) do
+		local key = category_glyph(c) or ("app:" .. tostring(c.class or c.instance or c.window))
+		local g = by_key[key]
+		if not g then
+			g = { client = c, all_minimized = true }
+			by_key[key] = g
+			groups[#groups + 1] = g
+		end
+		g.all_minimized = g.all_minimized and c.minimized
 	end
-	if #clients > M.max_app_icons then
+	for i = 1, math.min(#groups, M.max_app_icons) do
+		apps:add(app_icon(groups[i].client, M.app_icon_size, fg, groups[i].all_minimized))
+	end
+	if #groups > M.max_app_icons then
 		apps:add(wibox.widget({
-			markup = string.format('<span foreground="%s">+%d</span>', fg, #clients - M.max_app_icons),
+			markup = string.format('<span foreground="%s">+%d</span>', fg, #groups - M.max_app_icons),
 			font = "JetBrainsMono Nerd Font 10",
 			widget = wibox.widget.textbox,
 		}))
 	end
-	icon.markup = string.format('<span foreground="%s">%s</span>', fg, M.tags[index] and M.tags[index].icon or tostring(index))
+	-- Empty tags are a plain circle; tags with windows keep their tag glyph
+	icon.markup = #clients > 0
+			and string.format('<span foreground="%s">%s</span>', fg, M.tags[index] and M.tags[index].icon or tostring(index))
+		or ""
 	self:get_children_by_id("pad")[1].forced_width = #clients > 0 and 6 or 0
 	self.tag_index = index
 end
@@ -240,7 +319,7 @@ function M.show_list(s, only_tag)
 				local row = wibox.widget({
 					{
 						{
-							app_icon(c, 28),
+							app_icon(c, 28, "#e6e8eb"),
 							{
 								markup = string.format(
 									'%s  <span foreground="#8a8f98" size="small">%s</span>',
