@@ -322,4 +322,7 @@ clientbuttons = gears.table.join(
 	end)
 )
 
+-- Hold modkey to float tag numbers above the tag bubbles
+globalkeys = gears.table.join(globalkeys, require("modules.taglist").setup(modkey))
+
 root.keys(globalkeys)
