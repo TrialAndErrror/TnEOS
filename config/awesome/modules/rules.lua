@@ -32,6 +32,7 @@ awful.rules.rules = {
 				"Sxiv",
 				"Tor Browser",
 				"Wpa_gui",
+				"Xephyr",
 				"veromix",
 				"xtightvncviewer",
 			},
