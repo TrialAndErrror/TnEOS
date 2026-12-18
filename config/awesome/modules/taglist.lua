@@ -217,11 +217,12 @@ local function style(self, t, index)
 			widget = wibox.widget.textbox,
 		}))
 	end
-	-- Empty tags are a plain circle; tags with windows keep their tag glyph
-	icon.markup = #clients > 0
-			and string.format('<span foreground="%s">%s</span>', fg, M.tags[index] and M.tags[index].icon or tostring(index))
-		or ""
-	self:get_children_by_id("pad")[1].forced_width = #clients > 0 and 6 or 0
+	-- Empty tag: a plain circle. Occupied tag: just the category icons, padded
+	-- so a single icon still sits centred in a round bubble.
+	icon.markup = ""
+	local pad = #clients > 0 and math.floor((M.bubble_size - M.app_icon_size) / 2) or 0
+	self:get_children_by_id("lead")[1].forced_width = #clients > 0 and pad or M.bubble_size
+	self:get_children_by_id("pad")[1].forced_width = pad
 	self.tag_index = index
 end
 
@@ -237,6 +238,7 @@ function M.create(s)
 					{
 						{
 							{ id = "icon", font = M.icon_font, align = "center", widget = wibox.widget.textbox },
+							id = "lead",
 							forced_width = M.bubble_size,
 							widget = wibox.container.place,
 						},
@@ -499,9 +501,29 @@ local function hold_keys(modkey)
 	return keys
 end
 
+-- Grabbing the Super key globally (above) has a side effect: while it is held,
+-- X routes later key events to the root window, where awesome only consults
+-- *global* keys, so per-client bindings (Mod+c, Mod+f, ...) stop firing.
+-- Mirror every client key as a global key that acts on the focused client.
+local function mirror_client_keys()
+	local mirrored = {}
+	for _, k in ipairs(clientkeys or {}) do
+		local g = key({ modifiers = k.modifiers, key = k.key })
+		g:connect_signal("press", function()
+			local c = client.focus
+			if c then
+				k:emit_signal("press", c)
+			end
+		end)
+		mirrored[#mirrored + 1] = g
+	end
+	return mirrored
+end
+
 function M.setup(modkey)
 	M.hold_keys = gears.table.join(
 		hold_keys(modkey),
+		mirror_client_keys(),
 		awful.key({ modkey }, "a", function()
 			M.show_list(awful.screen.focused())
 		end, { description = "list all windows by tag", group = "tag" })
