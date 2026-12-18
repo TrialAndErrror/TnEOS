@@ -2,6 +2,7 @@ local gears = require("gears")
 local awful = require("awful")
 local wibox = require("wibox")
 local menubar = require("menubar")
+local desktop_icons = require("modules.desktop_icons")
 
 -- Bubble-style taglist: one round, icon-bearing bubble per tag, coloured along
 -- a blue -> green gradient. Hold the modkey to float each tag's number above
@@ -121,51 +122,79 @@ local function category_glyph(c)
 	end
 end
 
+-- Logos (anything that is not a category glyph) are drawn full-colour on a
+-- small light tile so they stay visible on any bubble colour.
+local function logo_tile(w, size, dim)
+	local tile = wibox.widget({
+		{ w, margins = 2, widget = wibox.container.margin },
+		bg = dim and "#e6e8eb66" or "#e6e8eb",
+		shape = function(cr, width, height)
+			gears.shape.rounded_rect(cr, width, height, 5)
+		end,
+		forced_width = size,
+		forced_height = size,
+		widget = wibox.container.background,
+	})
+	-- The layout hands each icon the full bubble height; centre the tile so it
+	-- keeps its own size instead of stretching.
+	return wibox.widget({
+		tile,
+		valign = "center",
+		halign = "center",
+		widget = wibox.container.place,
+	})
+end
+
 -- Category glyph in `color` when the window's kind is known (centered, crisp at
--- any size); otherwise the window's own icon, else an icon-theme lookup by
--- class/instance, else a generic glyph.
+-- any size). Otherwise its logo on a light tile, found from the app's .desktop
+-- file, then the window's own icon, then an icon-theme lookup. Last resort: a
+-- generic glyph.
 local function app_icon(c, size, color, dim)
 	if dim == nil then
 		dim = c.minimized
 	end
-	local w
 	local glyph = category_glyph(c)
 	if glyph then
 		-- Pango reads an 8-digit hex colour as #rrggbbaa: dim minimized windows
 		local fg = dim and (color .. "80") or color
-		w = wibox.widget({
+		return wibox.widget({
 			{
-				markup = string.format('<span foreground="%s">%s</span>', fg, glyph),
-				font = M.icon_font,
-				align = "center",
-				valign = "center",
-				widget = wibox.widget.textbox,
+				{
+					markup = string.format('<span foreground="%s">%s</span>', fg, glyph),
+					font = M.icon_font,
+					align = "center",
+					valign = "center",
+					widget = wibox.widget.textbox,
+				},
+				widget = wibox.container.place,
 			},
-			widget = wibox.container.place,
+			forced_width = size,
+			forced_height = size,
+			widget = wibox.container.constraint,
 		})
+	end
+
+	local path = desktop_icons.find({ c.class, c.instance })
+	if path then
+		return logo_tile(wibox.widget({ image = path, resize = true, widget = wibox.widget.imagebox }), size, dim)
 	elseif c.icon then
-		w = awful.widget.clienticon(c)
-	else
-		local path
-		for _, name in ipairs({ c.class, c.instance }) do
-			if name and name ~= "" then
-				path = menubar.utils.lookup_icon(name) or menubar.utils.lookup_icon(name:lower())
-				if path then
-					break
-				end
+		return logo_tile(awful.widget.clienticon(c), size, dim)
+	end
+	for _, name in ipairs({ c.class or "", c.instance or "" }) do
+		if name ~= "" then
+			path = menubar.utils.lookup_icon(name) or menubar.utils.lookup_icon(name:lower())
+			if path then
+				return logo_tile(wibox.widget({ image = path, resize = true, widget = wibox.widget.imagebox }), size, dim)
 			end
-		end
-		if path then
-			w = wibox.widget({ image = path, resize = true, widget = wibox.widget.imagebox })
-		else
-			w = wibox.widget({ markup = "\u{f2d0}", font = M.icon_font, align = "center", widget = wibox.widget.textbox })
 		end
 	end
 	return wibox.widget({
-		w,
+		markup = "\u{f2d0}",
+		font = M.icon_font,
+		align = "center",
 		forced_width = size,
 		forced_height = size,
-		widget = wibox.container.constraint,
+		widget = wibox.widget.textbox,
 	})
 end
 
