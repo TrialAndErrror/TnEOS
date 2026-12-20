@@ -56,7 +56,6 @@ During installation, you'll select from:
 - Chromium
 
 ### System Tools
-- Feh (wallpapers)
 - Flameshot (screenshots)
 - PulseAudio Control
 
@@ -69,6 +68,7 @@ These are installed automatically:
 - **Picom** - Compositor for effects
 - **Rofi** - Application launcher
 - **Kitty** - Terminal emulator
+- **Feh** - Wallpaper setter
 - **Essential CLI tools** - eza, fd, bat (+ brightnessctl on laptops)
 
 ---
