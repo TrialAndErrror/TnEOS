@@ -266,6 +266,13 @@ The script lets you:
 - Select specific items to restore (or restore everything)
 - Safely replace current configs with backed-up versions
 
+## More Documentation
+
+- [INSTALL.md](INSTALL.md) - Detailed installation guide
+- [FONTS.md](FONTS.md) - Installing and setting Nerd Fonts
+- [docs/updating.md](docs/updating.md) - Updating system packages and TnEOS
+- [docs/programs/uninstall.md](docs/programs/uninstall.md) - Uninstalling programs
+
 ## Troubleshooting
 
 ### Script won't run
