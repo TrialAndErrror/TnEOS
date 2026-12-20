@@ -198,7 +198,7 @@ chsh -s $(which zsh)
 
 Then log out and back in. From that point on, new terminal sessions will open in zsh with Oh-My-Zsh and the TnEOS config already active.
 
-The `~/.zshrc_TnEOS` file pre-configures Oh-My-Zsh with a theme, useful plugins (git, battery, colored-man-pages, alias-finder), and sensible defaults — nothing extra to set up.
+The `~/.zshrc_TnEOS` file pre-configures Oh-My-Zsh with the `amuse` theme, useful plugins (git, battery, colored-man-pages, aliases, alias-finder, docker-compose), and sensible defaults — nothing extra to set up.
 
 ---
 
