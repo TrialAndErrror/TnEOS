@@ -47,7 +47,7 @@ During installation, you'll select from:
 ### Utilities
 - Yazi (file manager)
 - Zellij (terminal multiplexer)
-- Modern CLI tools (ripgrep, fd, bat, eza)
+- ripgrep (fd, bat and eza are always installed)
 
 ### GUI Apps
 - GitKraken
@@ -56,7 +56,6 @@ During installation, you'll select from:
 - Chromium
 
 ### System Tools
-- Feh (wallpapers)
 - Flameshot (screenshots)
 - PulseAudio Control
 
@@ -69,6 +68,7 @@ These are installed automatically:
 - **Picom** - Compositor for effects
 - **Rofi** - Application launcher
 - **Kitty** - Terminal emulator
+- **Feh** - Wallpaper setter
 - **Essential CLI tools** - eza, fd, bat (+ brightnessctl on laptops)
 
 ---
@@ -103,7 +103,7 @@ source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
 ```
 
 **Had existing configs?**
-They're backed up in `~/.config-backup-*/`
+They're backed up in `~/.config-backups/`
 
 **More details?**
 See [README.md](README.md) for full documentation.

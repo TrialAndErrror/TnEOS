@@ -115,6 +115,8 @@ Your dotfiles are copied into `~/.config/`:
 - Application launcher
 - Wallpapers and themes
 
+The TnEOS wallpaper is copied to `~/Pictures/Wallpapers/tneos-wallpaper.jpg` (an existing file with that name is not overwritten) and applied with `feh`.
+
 ## Running TnEOS Again
 
 Re-run `main.sh` at any time to update or reconfigure your system:
@@ -124,7 +126,9 @@ cd ~/TnEOS
 ./main.sh
 ```
 
-The main menu offers six options:
+> The web installer clones TnEOS to `~/TnEOS`. If you cloned it manually, run the same commands from wherever you cloned it (this applies to the other `~/TnEOS` paths below too).
+
+The main menu offers seven options:
 
 | Option | What it does |
 |---|---|
@@ -198,7 +202,7 @@ chsh -s $(which zsh)
 
 Then log out and back in. From that point on, new terminal sessions will open in zsh with Oh-My-Zsh and the TnEOS config already active.
 
-The `~/.zshrc_TnEOS` file pre-configures Oh-My-Zsh with a theme, useful plugins (git, battery, colored-man-pages, alias-finder), and sensible defaults — nothing extra to set up.
+The `~/.zshrc_TnEOS` file pre-configures Oh-My-Zsh with the `amuse` theme, useful plugins (git, battery, colored-man-pages, aliases, alias-finder, docker-compose), and sensible defaults — nothing extra to set up.
 
 ---
 
@@ -243,9 +247,10 @@ lightdm-gtk-greeter-settings
 ## Backup Protection
 
 If you had existing configurations, TnEOS automatically:
-- Detects conflicts
-- Offers to create a timestamped backup
-- Safely stores old files in `~/.config-backups/YYYYMMDD-HHMMSS/`
+- Detects conflicts and shows you a diff of what would change
+- Asks before overwriting each config
+- Automatically backs up anything it replaces to `~/.config-backups/YYYYMMDD-HHMMSS/`
+- Backs up system files (such as the laptop `lid.conf`) next to the original as `.bak`
 
 ### Restoring from Backup
 
@@ -260,6 +265,13 @@ The script lets you:
 - Choose which backup to restore from
 - Select specific items to restore (or restore everything)
 - Safely replace current configs with backed-up versions
+
+## More Documentation
+
+- [INSTALL.md](INSTALL.md) - Detailed installation guide
+- [FONTS.md](FONTS.md) - Installing and setting Nerd Fonts
+- [docs/updating.md](docs/updating.md) - Updating system packages and TnEOS
+- [docs/programs/uninstall.md](docs/programs/uninstall.md) - Uninstalling programs
 
 ## Troubleshooting
 
@@ -291,7 +303,7 @@ Found a bug or have a question? Open an issue on GitHub.
 
 ## License
 
-MIT
+MIT - see [LICENSE](LICENSE).
 
 # Special Thanks
 ... to Aditya Shakya for providing [so many helpful Rofi themes and applets](https://github.com/adi1090x/rofi)
