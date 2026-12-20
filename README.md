@@ -124,6 +124,8 @@ cd ~/TnEOS
 ./main.sh
 ```
 
+> The web installer clones TnEOS to `~/TnEOS`. If you cloned it manually, run the same commands from wherever you cloned it (this applies to the other `~/TnEOS` paths below too).
+
 The main menu offers seven options:
 
 | Option | What it does |
