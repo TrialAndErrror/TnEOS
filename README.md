@@ -243,9 +243,10 @@ lightdm-gtk-greeter-settings
 ## Backup Protection
 
 If you had existing configurations, TnEOS automatically:
-- Detects conflicts
-- Offers to create a timestamped backup
-- Safely stores old files in `~/.config-backups/YYYYMMDD-HHMMSS/`
+- Detects conflicts and shows you a diff of what would change
+- Asks before overwriting each config
+- Automatically backs up anything it replaces to `~/.config-backups/YYYYMMDD-HHMMSS/`
+- Backs up system files (such as the laptop `lid.conf`) next to the original as `.bak`
 
 ### Restoring from Backup
 
