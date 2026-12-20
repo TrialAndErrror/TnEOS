@@ -47,7 +47,7 @@ During installation, you'll select from:
 ### Utilities
 - Yazi (file manager)
 - Zellij (terminal multiplexer)
-- Modern CLI tools (ripgrep, fd, bat, eza)
+- ripgrep (fd, bat and eza are always installed)
 
 ### GUI Apps
 - GitKraken
