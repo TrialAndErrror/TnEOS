@@ -103,7 +103,7 @@ source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
 ```
 
 **Had existing configs?**
-They're backed up in `~/.config-backup-*/`
+They're backed up in `~/.config-backups/`
 
 **More details?**
 See [README.md](README.md) for full documentation.
