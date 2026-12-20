@@ -115,6 +115,8 @@ Your dotfiles are copied into `~/.config/`:
 - Application launcher
 - Wallpapers and themes
 
+The TnEOS wallpaper is copied to `~/Pictures/Wallpapers/tneos-wallpaper.jpg` (an existing file with that name is not overwritten) and applied with `feh`.
+
 ## Running TnEOS Again
 
 Re-run `main.sh` at any time to update or reconfigure your system:
