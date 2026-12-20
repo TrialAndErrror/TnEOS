@@ -303,7 +303,7 @@ Found a bug or have a question? Open an issue on GitHub.
 
 ## License
 
-MIT
+MIT - see [LICENSE](LICENSE).
 
 # Special Thanks
 ... to Aditya Shakya for providing [so many helpful Rofi themes and applets](https://github.com/adi1090x/rofi)
