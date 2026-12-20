@@ -124,7 +124,7 @@ cd ~/TnEOS
 ./main.sh
 ```
 
-The main menu offers six options:
+The main menu offers seven options:
 
 | Option | What it does |
 |---|---|
